@@ -1,27 +1,41 @@
-# Лабораторна робота №8 — Vagrantfile
-# Заповніть файл відповідно до вашого варіанту (див. variant.txt і README.md).
 
+# Лабораторна робота №8
+# Група: КІ-406
+# Варіант: 4
+
+# Версія формату конфігурації Vagrant
 Vagrant.configure("2") do |config|
-  # TODO: вкажіть box свого варіанту (наприклад, "bento/ubuntu-22.04")
-  config.vm.box = "CHANGE_ME/box"
 
-  # TODO: задайте ім'я хоста (наприклад, "lab8-vm")
-  # config.vm.hostname = "lab8-vm"
+  # Образ операційної системи за варіантом
+  config.vm.box = "bento/ubuntu-22.04"
 
-  # TODO: прокиньте порт 80 гостя на порт 8080 хоста
-  # config.vm.network "forwarded_port", guest: 80, host: 8080
+  # Мережеве ім'я віртуальної машини
+  config.vm.hostname = "lab8-vm"
 
+  # Перенаправлення порту вебсервера
+  # Доступ дозволено лише з локального комп'ютера
+  config.vm.network "forwarded_port", guest: 80, host: 8080, host_ip: "127.0.0.1"
+
+  # Спільна папка хоста та гостьової ОС
   config.vm.synced_folder ".", "/vagrant"
 
-  # TODO: ресурси ВМ (щонайменше 1024 МБ ОЗУ та 1 CPU)
-  # config.vm.provider "virtualbox" do |vb|
-  #   vb.name   = "lab8-vm"
-  #   vb.memory = 1024
-  #   vb.cpus   = 1
-  # end
+  # Налаштування провайдера VirtualBox
+  config.vm.provider "virtualbox" do |vb|
 
-  # TODO: provisioner, що встановлює вебсервер (nginx / apache2 / httpd)
-  # config.vm.provision "shell", inline: <<-SHELL
-  #   ...
-  # SHELL
+    # Назва віртуальної машини
+    vb.name = "lab8-vm"
+
+    # Обсяг оперативної пам'яті в МБ
+    vb.memory = 1024
+
+    # Кількість віртуальних процесорів
+    vb.cpus = 1
+  end
+
+  # Автоматичне встановлення вебсервера Nginx
+  config.vm.provision "shell", inline: <<-SHELL
+    apt-get update
+    apt-get install -y nginx
+    systemctl enable --now nginx
+  SHELL
 end
